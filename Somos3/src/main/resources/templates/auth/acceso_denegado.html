@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acceso denegado - Somos3</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet"
+          th:href="@{/css/estilos.css}">
+</head>
+<body class="bg-light">
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-body text-center p-5">
+                        <h1 class="display-4 mb-3">403</h1>
+                        <h2 class="h4 mb-3">
+                            Acceso denegado
+                        </h2>
+                        <p class="text-secondary mb-4">
+                            No tienes permisos para acceder a esta sección.
+                        </p>
+                        <a th:href="@{/}" class="btn btn-dark">
+                            Volver al inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
