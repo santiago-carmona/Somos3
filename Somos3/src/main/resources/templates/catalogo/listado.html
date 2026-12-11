@@ -4,9 +4,8 @@
 <body>
     <header th:replace="~{general/fragmentos :: header('catalogo')}"></header>
     <main>
-        <section th:replace="~{catalogo/fragmentos :: encabezado}"></section>
-        <section th:replace="~{catalogo/fragmentos :: categorias}"></section>
-        <section th:replace="~{catalogo/fragmentos :: productos}"></section>
+        <section th:replace="~{catalogo/fragmentos :: encabezado(#{catalogo.titulo}, null)}"></section>
+        <section th:replace="~{catalogo/fragmentos :: grilla(${productos})}"></section>
     </main>
     <footer th:replace="~{general/fragmentos :: footer}"></footer>
 </body>

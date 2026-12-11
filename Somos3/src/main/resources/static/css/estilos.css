@@ -185,3 +185,71 @@ body{
     .contacto-imagen-marco img { height: 420px; }
     .contacto-beneficios > div { font-size:.62rem; }
 }
+
+/* Catálogo con imágenes, categorías, paginación */ 
+.espacio-imagen { position: relative; overflow: hidden; }
+/* La imagen se pone encima del ícono. Si no llega a  cargar, se quita y se ve el ícono */
+.espacio-imagen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+
+.btn-volver {
+    color: var(--somos-boton);
+    border: 1px solid var(--somos-boton);
+    border-radius: 0;
+    background: transparent;
+    padding: .25rem 1rem;
+    font-size: .9rem;
+}
+.btn-volver:hover { background: var(--somos-boton); color: #fff; }
+
+.tarjeta-categoria {
+    display: block;
+    text-decoration: none;
+    color: #705b50;
+    background: #fff;
+    box-shadow: 0 4px 12px 1px rgba(0, 0, 0, 0.18);
+    transition: transform .2s, box-shadow .2s;
+}
+.tarjeta-categoria:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,.15); color: #59443b; }
+.tarjeta-categoria .espacio-imagen { aspect-ratio: 4 / 5; }
+.tarjeta-categoria .nombre-categoria {
+    padding: .8rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: .9rem;
+}
+
+.paginacion-somos .btn-pagina {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 .4rem;
+    border: 1px solid var(--somos-boton);
+    background: #fff;
+    color: var(--somos-boton);
+    font-size: .8rem;
+    line-height: 1;
+}
+.paginacion-somos .btn-pagina:hover { background: var(--somos-franja); }
+.paginacion-somos .btn-pagina.activa { background: var(--somos-boton); color: #fff; }
+
+/* ===== Pantalla de producto y carrito ===== */
+.detalle-imagen { aspect-ratio: 4 / 5; max-width: 420px; }
+.cantidad-input { width: 90px; }
+
+/* Tallas, cantidad y confirmación */
+.btn-talla {
+    min-width: 46px;
+    background: transparent;
+    border: 1px solid var(--somos-boton);
+    border-radius: 0;
+    color: #59443b;
+}
+.btn-talla:hover { background: var(--somos-franja); color: #59443b; }
+.btn-check:checked + .btn-talla { background: var(--somos-boton); color: #fff; border-color: var(--somos-boton); }
+.btn-check:disabled + .btn-talla { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+.btn-check:focus-visible + .btn-talla { outline: 2px solid #59443b; outline-offset: 2px; }
+
+.confirmacion-icono, .confirmacion-corazon { color: var(--somos-boton); }
+.confirmacion-icono { font-size: 5rem; }
+.confirmacion-corazon { font-size: 3rem; }
+.confirmacion-caja { max-width: 340px; padding: 1rem 1.5rem; background: var(--somos-franja); }

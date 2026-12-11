@@ -21,6 +21,9 @@ public class Usuario {
     private String rol = "CLIENTE";
     @Column
     private Boolean estado = true;
+    // Hash de la clave enviada por correo. Si no es null, la cuenta espera activación.
+    @Column(name = "token_activacion", length = 255)
+    private String tokenActivacion;
     public Usuario() {
     }
     public Integer getIdUsuario() {
@@ -58,5 +61,11 @@ public class Usuario {
     }
     public void setEstado(Boolean estado) {
         this.estado = estado;
+    }
+    public String getTokenActivacion() {
+        return tokenActivacion;
+    }
+    public void setTokenActivacion(String tokenActivacion) {
+        this.tokenActivacion = tokenActivacion;
     }
 }

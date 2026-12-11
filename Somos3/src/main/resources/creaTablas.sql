@@ -24,7 +24,9 @@ CREATE TABLE USUARIO(
     correo VARCHAR(150) NOT NULL UNIQUE,
     contrasena VARCHAR(255) NOT NULL,
     rol VARCHAR(25) NOT NULL DEFAULT 'CLIENTE',
-    estado BOOLEAN DEFAULT TRUE
+    estado BOOLEAN DEFAULT TRUE,
+    -- Si no es NULL, la cuenta espera activación por correo (guarda el hash de la clave del enlace)
+    token_activacion VARCHAR(255) NULL
 );
 
 -- TABLA CATEGORIA
@@ -32,6 +34,7 @@ CREATE TABLE CATEGORIA(
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL UNIQUE,
     descripcion VARCHAR(255),
+    ruta_imagen VARCHAR(1024),
     estado BOOLEAN DEFAULT TRUE
 );
 
@@ -41,58 +44,32 @@ CREATE TABLE PRODUCTO(
     nombre VARCHAR(150) NOT NULL,
     descripcion VARCHAR(500),
     precio DECIMAL(10,2) NOT NULL,
+    ruta_imagen VARCHAR(1024),
     estado BOOLEAN DEFAULT TRUE,
     id_categoria INT NOT NULL,
     FOREIGN KEY (id_categoria) REFERENCES CATEGORIA(id_categoria)
+);
+
+-- TABLA PRODUCTO_TALLA (tallas de cada producto, con sus existencias)
+CREATE TABLE PRODUCTO_TALLA(
+    id_producto_talla INT AUTO_INCREMENT PRIMARY KEY,
+    id_producto INT NOT NULL,
+    talla VARCHAR(20) NOT NULL,
+    existencias INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto) ON DELETE CASCADE,
+    UNIQUE (id_producto, talla)
 );
 
 -- TABLA PEDIDO
 CREATE TABLE PEDIDO(
     id_pedido INT AUTO_INCREMENT PRIMARY KEY,
     fecha_pedido DATETIME DEFAULT CURRENT_TIMESTAMP,
+    subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+    costo_envio DECIMAL(10,2) NOT NULL DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
     estado VARCHAR(25) DEFAULT 'Pendiente',
     id_usuario INT NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
-);
-
--- TABLA TALLA
-CREATE TABLE TALLA(
-    id_talla INT AUTO_INCREMENT PRIMARY KEY,
-    nombre_talla VARCHAR(10) NOT NULL UNIQUE,
-    descripcion VARCHAR(255),
-    estado BOOLEAN DEFAULT TRUE
-);
-
--- TABLA COLOR
-CREATE TABLE COLOR(
-    id_color INT AUTO_INCREMENT PRIMARY KEY,
-    nombre_color VARCHAR(50) NOT NULL,
-    codigo_hex CHAR(7),
-    estado BOOLEAN DEFAULT TRUE
-);
-
--- TABLA INVENTARIO
-CREATE TABLE INVENTARIO(
-    id_inventario INT AUTO_INCREMENT PRIMARY KEY,
-    id_producto INT NOT NULL,
-    id_talla INT NOT NULL,
-    id_color INT NOT NULL,
-    cantidad_disponible INT NOT NULL DEFAULT 0,
-    stock_minimo INT DEFAULT 0,
-    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto),
-    FOREIGN KEY (id_talla) REFERENCES TALLA(id_talla),
-    FOREIGN KEY (id_color) REFERENCES COLOR(id_color),
-    UNIQUE (id_producto, id_talla, id_color)
-);
-
--- TABLA IMAGENPRODUCTO
-CREATE TABLE IMAGENPRODUCTO(
-    id_imagen INT AUTO_INCREMENT PRIMARY KEY,
-    ruta_imagen VARCHAR(255) NOT NULL,
-    imagen_principal BOOLEAN DEFAULT FALSE,
-    id_producto INT NOT NULL,
-    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto)
 );
 
 -- TABLA DIRECCION
@@ -132,38 +109,87 @@ CREATE TABLE ENVIO(
     FOREIGN KEY (id_direccion) REFERENCES DIRECCION(id_direccion)
 );
 
--- TABLA CARRITO
-CREATE TABLE CARRITO(
-    id_carrito INT AUTO_INCREMENT PRIMARY KEY,
-    fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
-    estado VARCHAR(25) DEFAULT 'Activo',
-    id_usuario INT NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
-);
-
--- TABLA CARRITODETALLE
-CREATE TABLE CARRITODETALLE(
-    id_detalle_carrito INT AUTO_INCREMENT PRIMARY KEY,
-    id_carrito INT NOT NULL,
-    id_inventario INT NOT NULL,
-    cantidad INT NOT NULL,
-    FOREIGN KEY (id_carrito) REFERENCES CARRITO(id_carrito),
-    FOREIGN KEY (id_inventario) REFERENCES INVENTARIO(id_inventario),
-    UNIQUE (id_carrito, id_inventario)
-);
-
 -- TABLA PEDIDODETALLE
 CREATE TABLE PEDIDODETALLE(
     id_detalle_pedido INT AUTO_INCREMENT PRIMARY KEY,
     id_pedido INT NOT NULL,
-    id_inventario INT NOT NULL,
+    id_producto INT NOT NULL,
+    talla VARCHAR(20) NOT NULL,
     cantidad INT NOT NULL,
     precio_unitario DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (id_pedido) REFERENCES PEDIDO(id_pedido),
-    FOREIGN KEY (id_inventario) REFERENCES INVENTARIO(id_inventario)
+    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto)
 );
 
+-- =====================================================
+-- DATOS INICIALES: usuarios de prueba
+-- ADMIN   admin@somos3.com   / Admin123*
+-- CLIENTE cliente@somos3.com / Cliente123*
+-- =====================================================
+INSERT INTO USUARIO (nombre, correo, contrasena, rol, estado) VALUES
+('Administrador Somos3', 'admin@somos3.com', '$2a$10$yYCtdpA214lQOMb1UURo7.w3vk7ccveDJwCZAScOdc2Z7by/bx7gS', 'ADMIN', TRUE),
+('Cliente de Prueba', 'cliente@somos3.com', '$2a$10$m1FyMMR2lItRIGh97hR5CeS22qkZqJj6mPeYXbwICkYP9/jM6mUH6', 'CLIENTE', TRUE);
 
-SELECT id_usuario, nombre, correo, contrasena, rol, estado
-FROM USUARIO;
-DESCRIBE USUARIO;
+-- =====================================================
+-- DATOS INICIALES: catalogo (categorias, productos y tallas)
+-- =====================================================
+
+INSERT INTO CATEGORIA (nombre, ruta_imagen, estado) VALUES
+('Body', '/img/categorias/body.jpg', TRUE),
+('Camisas', '/img/categorias/camisa.jpg', TRUE),
+('Jeans', '/img/categorias/jean.jpg', TRUE),
+('Tops', '/img/categorias/top.jpg', TRUE);
+
+INSERT INTO PRODUCTO (nombre, precio, ruta_imagen, estado, id_categoria) VALUES
+('Body Lila', 4200, '/img/bodys/body-01.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Celeste', 4200, '/img/bodys/body-02.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Rojo', 4200, '/img/bodys/body-03.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Rojo', 4200, '/img/bodys/body-04.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Negro', 4200, '/img/bodys/body-05.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Rosa', 4200, '/img/bodys/body-06.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Vino', 6000, '/img/bodys/body-07.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Verde', 4200, '/img/bodys/body-08.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Lila', 4200, '/img/bodys/body-09.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Nose', 6000, '/img/bodys/body-10.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Amarillo', 6000, '/img/bodys/body-11.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Blanco Manga Corta', 4200, '/img/bodys/body-12.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Blanco', 4200, '/img/bodys/body-13.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Rojo', 4200, '/img/bodys/body-14.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Blanco', 4200, '/img/bodys/body-15.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Body Rosa Palo', 4200, '/img/bodys/body-16.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Body')),
+('Camisa Brasil', 10000, '/img/camisas/camisa-01.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Camisas')),
+('Camisa Colombia Roja', 10000, '/img/camisas/camisa-02.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Camisas')),
+('Camisa Colombia Amarilla', 10000, '/img/camisas/camisa-03.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Camisas')),
+('Camisa Colombia Azul', 10000, '/img/camisas/camisa-04.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Camisas')),
+('Camisa Colombia Amarilla', 10000, '/img/camisas/camisa-05.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Camisas')),
+('Jean Skinny', 25500, '/img/jeans/jean-01.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 27500, '/img/jeans/jean-02.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Wide Leg', 27500, '/img/jeans/jean-03.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Wide Leg Licrado', 27500, '/img/jeans/jean-04.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 27500, '/img/jeans/jean-05.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Wide Leg Beige Rigido', 29000, '/img/jeans/jean-06.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Skinny', 27500, '/img/jeans/jean-07.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Skinny', 25500, '/img/jeans/jean-08.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 25500, '/img/jeans/jean-09.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Wide Leg Blanco', 27500, '/img/jeans/jean-10.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 27500, '/img/jeans/jean-11.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 27500, '/img/jeans/jean-12.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Jean Ballon', 27500, '/img/jeans/jean-13.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Wide Leg Rigido', 27500, '/img/jeans/jean-14.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Wide Leg Rigido Celeste', 27500, '/img/jeans/jean-15.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Jeans')),
+('Crop Top Blanco', 4200, '/img/tops/top-01.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Tops')),
+('Crop Top Color Café', 4200, '/img/tops/top-02.jpg', TRUE, (SELECT id_categoria FROM CATEGORIA WHERE nombre = 'Tops'));
+
+
+-- Tallas y existencias de ejemplo por categoría (el admin las edita por producto)
+INSERT INTO PRODUCTO_TALLA (id_producto, talla, existencias)
+SELECT p.id_producto, t.talla, t.cant
+FROM PRODUCTO p
+JOIN CATEGORIA c ON c.id_categoria = p.id_categoria
+JOIN (SELECT 'Body' cat, 'S' talla, 5 cant UNION ALL SELECT 'Body', 'M', 5
+      UNION ALL SELECT 'Camisas', 'S', 5 UNION ALL SELECT 'Camisas', 'M', 5
+      UNION ALL SELECT 'Tops', 'S', 5 UNION ALL SELECT 'Tops', 'M', 5
+      UNION ALL SELECT 'Jeans', '8', 3 UNION ALL SELECT 'Jeans', '10', 4 UNION ALL SELECT 'Jeans', '12', 3) t
+  ON t.cat = c.nombre;
+
+SELECT id_usuario, nombre, correo, rol, estado FROM USUARIO;

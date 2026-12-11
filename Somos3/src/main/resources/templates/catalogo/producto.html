@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html th:lang="${#locale.language}">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header('catalogo')}"></header>
+        <main class="container pt-4 pb-5">
+            <a th:href="@{/catalogo/categoria/{id}(id=${producto.categoria.idCategoria})}" class="btn btn-volver mb-4">
+                <i class="fa-solid fa-arrow-left"></i> [[#{catalogo.volver}]]
+            </a>
+            <div class="row g-4 g-lg-5">
+                <div class="col-md-5">
+                    <div class="espacio-imagen detalle-imagen">
+                        <i class="fa-regular fa-image fa-3x"></i>
+                        <img th:if="${producto.rutaImagen != null}" th:src="@{${producto.rutaImagen}}"
+                             th:alt="${producto.nombre}" onerror="this.remove()"/>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <p class="texto-etiqueta text-uppercase mb-1" th:text="${producto.categoria.nombre}">Categoría</p>
+                    <h1 class="h3 titulo-editorial mb-3" th:text="${producto.nombre}">Producto</h1>
+                    <p class="fs-4 precio-producto mb-3"
+                       th:text="${'₡' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 0, 'COMMA')}">₡0</p>
+                    <p th:if="${producto.descripcion != null and !producto.descripcion.isBlank()}"
+                       th:text="${producto.descripcion}">Descripción</p>
+
+                    <p class="mb-4">
+                        <span th:if="${producto.existenciasTotal > 0}" class="text-success">
+                            <i class="fa-solid fa-circle-check"></i> [[#{producto.disponibles(${'' + producto.existenciasTotal})}]]
+                        </span>
+                        <span th:unless="${producto.existenciasTotal > 0}" class="text-danger fw-semibold">
+                            <i class="fa-solid fa-circle-xmark"></i> [[#{producto.agotado}]]
+                        </span>
+                    </p>
+
+                    <!-- Comprar: talla + cantidad. Solo se puede con sesión iniciada -->
+                    <form th:if="${producto.existenciasTotal > 0}" sec:authorize="isAuthenticated()"
+                          th:action="@{/carrito/agregar}" method="post" class="mb-3">
+                        <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+
+                        <p class="fw-semibold mb-2">[[#{producto.talla}]]:</p>
+                        <div class="d-flex flex-wrap gap-2 mb-4" role="radiogroup">
+                            <th:block th:each="t, it : ${producto.tallas}">
+                                <input type="radio" class="btn-check talla-radio" name="talla" autocomplete="off"
+                                       th:id="${'talla-' + it.index}" th:value="${t.talla}"
+                                       th:attr="data-max=${t.existencias}"
+                                       th:disabled="${t.existencias <= 0}"
+                                       th:checked="${#lists.size(producto.tallas) == 1 and t.existencias > 0}" required/>
+                                <label class="btn btn-talla" th:for="${'talla-' + it.index}" th:text="${t.talla}">S</label>
+                            </th:block>
+                        </div>
+
+                        <p class="fw-semibold mb-2">[[#{carrito.cantidad}]]:</p>
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <button type="button" class="btn btn-talla js-menos" aria-label="-">&minus;</button>
+                            <input type="number" id="cantidad" name="cantidad" class="form-control cantidad-input text-center"
+                                   value="1" min="1" th:max="${producto.maxExistenciasPorTalla}" required/>
+                            <button type="button" class="btn btn-talla js-mas" aria-label="+">+</button>
+                        </div>
+
+                        <button type="submit" class="btn btn-somos">
+                            <i class="fa-solid fa-bag-shopping"></i> [[#{producto.agregarCarrito}]]
+                        </button>
+                        <p class="small text-muted mt-2 mb-0">[[#{carrito.envio.nota}]]</p>
+                    </form>
+                    <a th:if="${producto.existenciasTotal > 0}" sec:authorize="isAnonymous()"
+                       th:href="@{/login}" class="btn btn-somos mb-3">[[#{producto.iniciarParaComprar}]]</a>
+
+                    <div>
+                        <a class="btn btn-outline-secondary btn-sm"
+                           th:href="@{https://wa.me/50688245817(text=#{producto.whatsapp.mensaje(${producto.nombre})})}"
+                           target="_blank" rel="noopener">
+                            <i class="fa-brands fa-whatsapp"></i> [[#{producto.consultar}]]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

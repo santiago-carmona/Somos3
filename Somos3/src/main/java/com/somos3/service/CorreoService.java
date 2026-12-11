@@ -10,14 +10,14 @@ import org.springframework.stereotype.Service;
 public class CorreoService {
 
     private final JavaMailSender mailSender;
+
     public CorreoService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
-    public void enviarCorreoHtml(String para,
-                                 String asunto,
-                                 String contenido) throws MessagingException {
+
+    public void enviarCorreoHtml(String para, String asunto, String contenido) throws MessagingException {
         MimeMessage mensaje = mailSender.createMimeMessage();
-        MimeMessageHelper correo = new MimeMessageHelper(mensaje, true);
+        MimeMessageHelper correo = new MimeMessageHelper(mensaje, true, "UTF-8");
         correo.setTo(para);
         correo.setSubject(asunto);
         correo.setText(contenido, true);

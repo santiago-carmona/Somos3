@@ -1,0 +1,281 @@
+<!-- 1. Agregar producto en ventana modal -->
+<section th:fragment="agregar">
+    <div class="row py-4 mb-2 bg-light">
+        <div class="col-md-1"></div>
+        <div class="col-md-3">
+            <button type="button" class="btn btn-dark"
+                    data-bs-toggle="modal" data-bs-target="#agregarProductoModal">
+                <i class="fa-solid fa-plus"></i> [[#{producto.agregar}]]</button>
+        </div>
+    </div>
+    <div class="modal fade" id="agregarProductoModal" tabindex="-1"
+         aria-labelledby="agregarProductoLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="agregarProductoLabel">
+                        <i class="fa-solid fa-shirt"></i> [[#{producto.agregar}]]</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/producto/guardar}" class="was-validated"
+                      enctype="multipart/form-data" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>[[#{producto.categoria}]]</label>
+                            <select name="categoria.idCategoria" class="form-select" required>
+                                <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                                        th:text="${c.nombre}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.nombre}]]</label>
+                            <input type="text" name="nombre" class="form-control" maxlength="150" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.descripcion}]]</label>
+                            <textarea class="form-control" name="descripcion" rows="3" maxlength="500"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.precio}]]</label>
+                            <input type="number" class="form-control" name="precio" min="0" step="0.01" required/>
+                        </div>
+                        <div class="mb-3" th:replace="~{producto/fragmentos :: editorTallas(null)}"></div>
+                        <div class="mb-3">
+                            <label>[[#{producto.estado}]]</label>
+                            <input type="checkbox" name="estado" class="form-check-input" checked="checked"/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.imagen}]]</label>
+                            <input type="file" name="imagenFile" onchange="mostrarImagen(this);"
+                                   class="form-control" accept="image/*"/>
+                            <img id="blah" src="#" alt="imagen de producto" height="200" class="d-none"/>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-dark">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Listado de productos -->
+<section th:fragment="listado" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header">
+                    <h4 class="mb-0">[[#{producto.listado}]]</h4>
+                    <small class="text-muted">[[#{producto.listado.subtitulo}]]</small>
+                </div>
+                <div class="card-body">
+                    <div th:if="${productos != null and !productos.empty}">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <input type="search" id="filtroNombre" class="form-control"
+                                       th:placeholder="#{producto.buscar}"/>
+                            </div>
+                            <div class="col-md-4">
+                                <select id="filtroCategoria" class="form-select">
+                                    <option value="">[[#{producto.todasCategorias}]]</option>
+                                    <option th:each="c : ${categorias}" th:value="${c.nombre}" th:text="${c.nombre}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="filtroStock" class="form-select">
+                                    <option value="">[[#{producto.todoStock}]]</option>
+                                    <option value="disponible">[[#{producto.stock.disponible}]]</option>
+                                    <option value="bajo">[[#{producto.stock.bajo}]]</option>
+                                    <option value="agotado">[[#{producto.stock.agotado}]]</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{producto.imagen}]]</th>
+                                    <th>[[#{producto.nombre}]]</th>
+                                    <th>[[#{producto.categoria}]]</th>
+                                    <th class="text-end">[[#{producto.precio}]]</th>
+                                    <th>[[#{producto.tallas}]]</th>
+                                    <th class="text-end">[[#{producto.stock}]]</th>
+                                    <th>[[#{producto.stock.estado}]]</th>
+                                    <th>[[#{producto.estado}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="fila-producto" th:each="p : ${productos}"
+                                    th:attr="data-nombre=${#strings.toLowerCase(p.nombre)},data-categoria=${p.categoria.nombre},data-stock=${p.nivelStock}">
+                                    <td>[[${p.idProducto}]]</td>
+                                    <td>
+                                        <img th:if="${p.rutaImagen != null}" th:src="@{${p.rutaImagen}}"
+                                             th:alt="${p.nombre}" height="60" onerror="this.remove()"/>
+                                    </td>
+                                    <td>[[${p.nombre}]]</td>
+                                    <td>[[${p.categoria.nombre}]]</td>
+                                    <td class="text-end" th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></td>
+                                    <td th:text="${p.tallasTexto}"></td>
+                                    <td class="text-end" th:text="${p.existenciasTotal}"></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.nivelStock == 'disponible'} ? 'text-bg-success' : (${p.nivelStock == 'bajo'} ? 'text-bg-warning' : 'text-bg-danger')"
+                                              th:text="#{${'producto.stock.' + p.nivelStock}}"></span>
+                                    </td>
+                                    <td th:text="${p.estado} ? #{producto.activo} : #{producto.inactivo}"></td>
+                                    <td class="text-nowrap">
+                                        <a th:href="@{/producto/modificar/{id}(id=${p.idProducto})}" class="btn btn-warning btn-sm"
+                                           th:title="#{accion.actualizar}">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${p.idProducto}"
+                                                th:data-bs-descripcion="${p.nombre}"
+                                                th:title="#{accion.eliminar}">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                        <p id="sinResultados" class="text-center text-muted d-none">[[#{producto.sinResultados}]]</p>
+                    </div>
+                    <div class="text-center p-2" th:if="${productos == null or productos.empty}">
+                        <span>[[#{lista.vacia}]]</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white mb-3">
+                <div class="card-body"><h3>[[#{producto.total}]]</h3>
+                    <h4 class="fs-2"><i class="fas fa-shirt"></i> [[${totalProductos}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Editor de tallas -->
+<div th:fragment="editorTallas(listaTallas)">
+    <label class="form-label fw-semibold">[[#{producto.tallas}]]</label>
+    <small class="d-block text-muted mb-2">[[#{producto.tallas.ayuda}]]</small>
+    <datalist id="tallasSugeridas">
+        <option value="XS"></option><option value="S"></option><option value="M"></option>
+        <option value="L"></option><option value="XL"></option><option value="Talla única"></option>
+        <option value="6"></option><option value="8"></option><option value="10"></option>
+        <option value="12"></option><option value="14"></option>
+    </datalist>
+    <div id="editorTallas" class="editor-tallas">
+        <div class="input-group mb-2 fila-talla" th:each="t : ${listaTallas}">
+            <input type="text" name="tallaNombre" class="form-control" list="tallasSugeridas"
+                   maxlength="20" th:value="${t.talla}" th:placeholder="#{producto.talla}" required/>
+            <input type="number" name="tallaExistencias" class="form-control" min="0"
+                   th:value="${t.existencias}" th:placeholder="#{producto.stock}" required/>
+            <button type="button" class="btn btn-outline-danger js-quitar-talla" th:title="#{carrito.quitar}">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+    <button type="button" class="btn btn-outline-dark btn-sm js-agregar-talla" data-target="editorTallas">
+        <i class="fa-solid fa-plus"></i> [[#{producto.tallas.agregar}]]
+    </button>
+</div>
+
+<!-- 3. Formulario de la página  -->
+<section th:fragment="editar">
+    <div class="row">
+        <div class="col-md-2"></div>
+        <div class="col-md-8">
+            <form method="POST" th:action="@{/producto/guardar}" th:object="${producto}"
+                  class="was-validated" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{idProducto}"/>
+                <input type="hidden" th:field="*{rutaImagen}"/>
+                <div class="row py-4 mb-4 bg-light">
+                    <div class="col-md-4 d-grid">
+                        <a th:href="@{/producto/listado}" class="btn btn-dark">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>[[#{producto.categoria}]]</label>
+                            <select th:field="*{categoria.idCategoria}" class="form-select" required>
+                                <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                                        th:text="${c.nombre}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.nombre}]]</label>
+                            <input type="text" class="form-control" th:field="*{nombre}" maxlength="150" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.descripcion}]]</label>
+                            <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="500"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.precio}]]</label>
+                            <input type="number" class="form-control" th:field="*{precio}" min="0" step="0.01" required/>
+                        </div>
+                        <div class="mb-3" th:replace="~{producto/fragmentos :: editorTallas(${producto.tallas})}"></div>
+                        <div class="mb-3">
+                            <label>[[#{producto.estado}]]</label>
+                            <input class="form-check-input" type="checkbox" th:field="*{estado}"/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.imagen}]]</label>
+                            <input class="form-control" type="file" name="imagenFile"
+                                   onchange="mostrarImagen(this);" accept="image/*"/>
+                            <img id="blah" th:src="${producto.rutaImagen != null} ? @{${producto.rutaImagen}}" alt="imagen de producto" height="200"
+                                 th:classappend="${producto.rutaImagen == null} ? 'd-none'"/>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Confirmar eliminación -->
+<section th:fragment="confirmarEliminar">
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/producto/eliminar}" method="post">
+                    <input type="hidden" name="idProducto" id="modalId"/>
+                    <div class="modal-header bg-warning text-white">
+                        <h5 class="modal-title" id="modalLabel">
+                            <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                        <h6>[[#{accion.confirmar.texto2}]]</h6>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
