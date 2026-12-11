@@ -188,8 +188,9 @@ body{
 
 /* Catálogo con imágenes, categorías, paginación */ 
 .espacio-imagen { position: relative; overflow: hidden; }
-/* La imagen se pone encima del ícono. Si no llega a  cargar, se quita y se ve el ícono */
-.espacio-imagen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.espacio-imagen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.espacio-imagen:has(> img) { background-color: transparent; }
+.espacio-imagen:has(> img) > i { display: none; }
 
 .btn-volver {
     color: var(--somos-boton);
