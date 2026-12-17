@@ -86,10 +86,29 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                 <strong>[[#{carrito.total}]]</strong>
                                 <strong th:text="${'₡' + #numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}">₡0</strong>
                             </div>
-                            <form th:action="@{/carrito/confirmar}" method="post" class="d-grid mb-2">
-                                <button type="submit" class="btn btn-somos">
-                                    <i class="fa-solid fa-check"></i> [[#{carrito.confirmar}]]
-                                </button>
+                            <form th:action="@{/carrito/confirmar}" method="post" class="mb-2">
+                                <p class="fw-semibold mb-2">[[#{pago.titulo}]]</p>
+                                <div class="form-check metodo-pago mb-2">
+                                    <input class="form-check-input" type="radio" name="metodoPago" id="pagoEfectivo"
+                                           value="EFECTIVO" checked/>
+                                    <label class="form-check-label" for="pagoEfectivo">
+                                        <i class="fa-solid fa-money-bill-wave"></i> [[#{pago.EFECTIVO}]]
+                                        <small class="d-block text-muted">[[#{pago.EFECTIVO.desc}]]</small>
+                                    </label>
+                                </div>
+                                <div class="form-check metodo-pago mb-3">
+                                    <input class="form-check-input" type="radio" name="metodoPago" id="pagoTarjeta"
+                                           value="TARJETA"/>
+                                    <label class="form-check-label" for="pagoTarjeta">
+                                        <i class="fa-regular fa-credit-card"></i> [[#{pago.TARJETA}]]
+                                        <small class="d-block text-muted">[[#{pago.TARJETA.desc}]]</small>
+                                    </label>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-somos">
+                                        <i class="fa-solid fa-check"></i> [[#{carrito.confirmar}]]
+                                    </button>
+                                </div>
                             </form>
                             <a th:href="@{/catalogo/listado}" class="btn btn-volver w-100 text-center">[[#{carrito.seguir}]]</a>
                         </div>

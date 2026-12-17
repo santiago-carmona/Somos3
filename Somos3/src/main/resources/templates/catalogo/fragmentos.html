@@ -17,25 +17,43 @@
     </div>
 </section>
 
+<!-- Si hay oferta muestra el precio rebajado y el anterior tachado -->
+<p th:fragment="precio(p)" class="precio-producto mb-2">
+    <th:block th:if="${p.enOferta}">
+        <span class="precio-oferta" th:text="${'₡' + #numbers.formatDecimal(p.precioActual, 1, 'POINT', 0, 'COMMA')}">₡0</span>
+        <del class="precio-anterior" th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}">₡0</del>
+    </th:block>
+    <th:block th:unless="${p.enOferta}">
+        <span th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}">₡0</span>
+    </th:block>
+</p>
+
+<!-- Insignias sobre la foto -->
+<div th:fragment="insignias(p)" class="insignias">
+    <span class="insignia insignia-oferta" th:if="${p.enOferta}" th:text="${'-' + p.porcentajeDescuento + '%'}">-20%</span>
+    <span class="insignia insignia-nuevo" th:if="${p.etiqueta == 'NUEVO'}" th:text="#{etiqueta.NUEVO}">Nuevo</span>
+    <span class="insignia insignia-temporada" th:if="${p.etiqueta == 'TEMPORADA'}" th:text="#{etiqueta.TEMPORADA}">Temporada</span>
+</div>
+
 <!-- Cuadrícula de productos -->
 <section th:fragment="grilla(listaProductos)" class="container pb-5">
     <div id="listaProductos" class="row gx-3 gy-4" data-por-pagina="8">
         <div class="col-6 col-md-3 producto-item"
              th:each="p : ${listaProductos}"
-             th:data-nombre="${p.nombre}" th:data-precio="${p.precio}">
+             th:data-nombre="${p.nombre}" th:data-precio="${p.precioActual}">
             <article class="card tarjeta-producto h-100">
                 <div class="espacio-imagen espacio-producto mb-3">
                     <i class="fa-regular fa-image"></i>
                     <!-- p.rutaImagen viene de la BD, ej: /img/bodys/body-01.jpg -->
                     <img th:if="${p.rutaImagen != null}" th:src="@{${p.rutaImagen}}"
                          th:alt="${p.nombre}" onerror="this.remove()"/>
+                    <div th:replace="~{catalogo/fragmentos :: insignias(${p})}"></div>
                 </div>
                 <h2 class="h6 mb-1">
                     <a class="text-dark text-decoration-none"
                        th:href="@{/catalogo/producto/{id}(id=${p.idProducto})}" th:text="${p.nombre}">Producto</a>
                 </h2>
-                <p class="precio-producto mb-2"
-                   th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}">₡0</p>
+                <p th:replace="~{catalogo/fragmentos :: precio(${p})}"></p>
                 <span class="badge text-bg-secondary mb-2 align-self-start"
                       th:if="${p.existenciasTotal <= 0}">[[#{producto.agotado}]]</span>
                 <a class="btn btn-somos btn-sm mt-auto"

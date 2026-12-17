@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,6 +29,8 @@ public class Producto implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static final int UMBRAL_STOCK_BAJO = 5;
+    public static final String ETIQUETA_NUEVO = "NUEVO";
+    public static final String ETIQUETA_TEMPORADA = "TEMPORADA";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,6 +51,13 @@ public class Producto implements Serializable {
     @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0.")
     private BigDecimal precio;
 
+    @Column(name = "precio_oferta", precision = 10, scale = 2)
+    @DecimalMin(value = "0.01", message = "El precio de oferta debe ser mayor a 0.")
+    private BigDecimal precioOferta;
+
+    @Column(length = 20)
+    private String etiqueta;
+
     @Column(name = "ruta_imagen", length = 1024)
     private String rutaImagen;
 
@@ -64,6 +74,22 @@ public class Producto implements Serializable {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<ProductoTalla> tallas = new ArrayList<>();
+
+    public boolean isEnOferta() {
+        return precioOferta != null && precioOferta.signum() > 0 && precioOferta.compareTo(precio) < 0;
+    }
+
+    public BigDecimal getPrecioActual() {
+        return isEnOferta() ? precioOferta : precio;
+    }
+
+    public int getPorcentajeDescuento() {
+        if (!isEnOferta()) {
+            return 0;
+        }
+        return precio.subtract(precioOferta).multiply(BigDecimal.valueOf(100))
+                .divide(precio, 0, RoundingMode.HALF_UP).intValue();
+    }
 
     public int getExistenciasTotal() {
         return tallas.stream().mapToInt(ProductoTalla::getExistencias).sum();

@@ -6,9 +6,11 @@ package com.somos3.service;
 
 import com.somos3.domain.Producto;
 import com.somos3.domain.ProductoTalla;
+import com.somos3.exception.NegocioException;
 import com.somos3.repository.CategoriaRepository;
 import com.somos3.repository.ProductoRepository;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -71,6 +73,21 @@ public class ProductoService {
         producto.setDescripcion(formulario.getDescripcion());
         producto.setPrecio(formulario.getPrecio());
         producto.setEstado(formulario.isEstado());
+
+        BigDecimal oferta = formulario.getPrecioOferta();
+        if (oferta != null && oferta.signum() <= 0) {
+            oferta = null;
+        }
+        if (oferta != null && formulario.getPrecio() != null
+                && oferta.compareTo(formulario.getPrecio()) >= 0) {
+            throw new NegocioException("producto.error.oferta");
+        }
+        producto.setPrecioOferta(oferta);
+
+        String etiqueta = formulario.getEtiqueta() == null
+                ? "" : formulario.getEtiqueta().trim().toUpperCase(Locale.ROOT);
+        producto.setEtiqueta(etiqueta.equals(Producto.ETIQUETA_NUEVO)
+                || etiqueta.equals(Producto.ETIQUETA_TEMPORADA) ? etiqueta : null);
         if (formulario.getCategoria() == null || formulario.getCategoria().getIdCategoria() == null) {
             throw new IllegalArgumentException("La categoría es obligatoria.");
         }

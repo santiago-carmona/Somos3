@@ -18,6 +18,7 @@ import com.somos3.repository.UsuarioRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class PedidoService {
 
     public static final String ESTADO_PENDIENTE = "Pendiente";
+
+    public static final String PAGO_EFECTIVO = "EFECTIVO";
+    public static final String PAGO_TARJETA = "TARJETA";
+    public static final List<String> METODOS_PAGO = List.of(PAGO_EFECTIVO, PAGO_TARJETA);
 
     private final PedidoRepository pedidoRepository;
     private final PedidoDetalleRepository detalleRepository;
@@ -52,9 +57,13 @@ public class PedidoService {
 
     // Todo en una sola transacción: si algo falla (ej. sin existencias), no se guarda nada
     @Transactional
-    public Pedido confirmarPedido(List<LineaCarrito> lineas, String correo) {
+    public Pedido confirmarPedido(List<LineaCarrito> lineas, String correo, String metodoPago) {
         if (lineas == null || lineas.isEmpty()) {
             throw new NegocioException("carrito.error.vacio");
+        }
+        String metodo = metodoPago == null ? "" : metodoPago.trim().toUpperCase(Locale.ROOT);
+        if (!METODOS_PAGO.contains(metodo)) {
+            throw new NegocioException("carrito.error.metodoPago");
         }
         Usuario usuario = usuarioRepository.findByCorreo(correo)
                 .orElseThrow(() -> new NegocioException("carrito.error.usuario"));
@@ -63,6 +72,7 @@ public class PedidoService {
         pedido.setUsuario(usuario);
         pedido.setFechaPedido(LocalDateTime.now());
         pedido.setEstado(ESTADO_PENDIENTE);
+        pedido.setMetodoPago(metodo);
 
         BigDecimal subtotal = BigDecimal.ZERO;
         for (LineaCarrito linea : lineas) {
@@ -85,13 +95,13 @@ public class PedidoService {
             pt.setExistencias(pt.getExistencias() - linea.getCantidad());
             tallaRepository.save(pt);
 
-            // Se guarda el precio actual de la BD 
+            // Se guarda el precio actual de la BD
             PedidoDetalle detalle = new PedidoDetalle();
             detalle.setPedido(pedido);
             detalle.setProducto(producto);
             detalle.setTalla(pt.getTalla());
             detalle.setCantidad(linea.getCantidad());
-            detalle.setPrecioUnitario(producto.getPrecio());
+            detalle.setPrecioUnitario(producto.getPrecioActual());
             pedido.getDetalles().add(detalle);
 
             subtotal = subtotal.add(detalle.getSubtotal());

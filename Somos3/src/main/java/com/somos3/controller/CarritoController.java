@@ -91,10 +91,11 @@ public class CarritoController {
     }
 
     @PostMapping("/confirmar")
-    public String confirmar(HttpSession sesion, Principal principal, RedirectAttributes flash) {
+    public String confirmar(@RequestParam(required = false) String metodoPago,
+                            HttpSession sesion, Principal principal, RedirectAttributes flash) {
         try {
             Pedido pedido = pedidoService.confirmarPedido(
-                    carritoService.obtenerLineas(sesion), principal.getName());
+                    carritoService.obtenerLineas(sesion), principal.getName(), metodoPago);
             carritoService.vaciar(sesion);
             return "redirect:/pedidos/" + pedido.getIdPedido() + "/confirmacion";
         } catch (NegocioException e) {

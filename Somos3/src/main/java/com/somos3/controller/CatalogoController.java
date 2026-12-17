@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/catalogo")
@@ -25,12 +26,22 @@ public class CatalogoController {
 
     // Catálogo general, donde todos los productos estan activos 
     @GetMapping({"", "/", "/listado"})
-    public String listado(Model model) {
+    public String listado(@RequestParam(required = false) String filtro, Model model) {
         var productos = productoService.getProductos(true).stream()
-            .filter(p -> p.getCategoria().isEstado())
-            .filter(p -> p.getExistenciasTotal() > 0)
-            .toList();
-        model.addAttribute("productos", productos);
+                .filter(p -> p.getCategoria().isEstado());
+        String tituloClave = "catalogo.titulo";
+        if ("ofertas".equals(filtro)) {
+            productos = productos.filter(Producto::isEnOferta);
+            tituloClave = "index.ofertas";
+        } else if ("nuevo".equals(filtro)) {
+            productos = productos.filter(p -> Producto.ETIQUETA_NUEVO.equals(p.getEtiqueta()));
+            tituloClave = "index.nuevo";
+        } else if ("temporada".equals(filtro)) {
+            productos = productos.filter(p -> Producto.ETIQUETA_TEMPORADA.equals(p.getEtiqueta()));
+            tituloClave = "index.temporada";
+        }
+        model.addAttribute("productos", productos.toList());
+        model.addAttribute("tituloClave", tituloClave);
         return "catalogo/listado";
     }
 
@@ -49,9 +60,7 @@ public class CatalogoController {
             return "redirect:/catalogo/categorias";
         }
         model.addAttribute("categoria", categoria.get());
-        model.addAttribute("productos", productoService.getProductosPorCategoria(idCategoria).stream()
-        .filter(p -> p.getExistenciasTotal() > 0)
-        .toList());
+        model.addAttribute("productos", productoService.getProductosPorCategoria(idCategoria));
         return "catalogo/categoria";
     }
 

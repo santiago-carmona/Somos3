@@ -46,6 +46,10 @@ CREATE TABLE PRODUCTO(
     precio DECIMAL(10,2) NOT NULL,
     ruta_imagen VARCHAR(1024),
     estado BOOLEAN DEFAULT TRUE,
+    -- Precio rebajado (NULL = sin oferta). Debe ser menor que 'precio'.
+    precio_oferta DECIMAL(10,2) NULL,
+    -- NULL, NUEVO o TEMPORADA (se usan en la pantalla principal)
+    etiqueta VARCHAR(20) NULL,
     id_categoria INT NOT NULL,
     FOREIGN KEY (id_categoria) REFERENCES CATEGORIA(id_categoria)
 );
@@ -67,6 +71,8 @@ CREATE TABLE PEDIDO(
     subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
     costo_envio DECIMAL(10,2) NOT NULL DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
+    -- 'EFECTIVO' o 'TARJETA' 
+    metodo_pago VARCHAR(20) NOT NULL DEFAULT 'EFECTIVO',
     estado VARCHAR(25) DEFAULT 'Pendiente',
     id_usuario INT NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
@@ -192,4 +198,15 @@ JOIN (SELECT 'Body' cat, 'S' talla, 5 cant UNION ALL SELECT 'Body', 'M', 5
       UNION ALL SELECT 'Jeans', '8', 3 UNION ALL SELECT 'Jeans', '10', 4 UNION ALL SELECT 'Jeans', '12', 3) t
   ON t.cat = c.nombre;
 
+-- Ofertas y etiquetas de ejemplo para la pantalla principal (el admin las cambia desde Productos)
+UPDATE PRODUCTO SET precio_oferta = 3500
+WHERE id_producto > 0 AND ruta_imagen IN ('/img/bodys/body-01.jpg', '/img/bodys/body-02.jpg', '/img/bodys/body-03.jpg');
+UPDATE PRODUCTO SET precio_oferta = 22000
+WHERE id_producto > 0 AND ruta_imagen IN ('/img/jeans/jean-02.jpg', '/img/jeans/jean-03.jpg');
+UPDATE PRODUCTO SET etiqueta = 'NUEVO'
+WHERE id_producto > 0 AND ruta_imagen IN ('/img/tops/top-01.jpg', '/img/tops/top-02.jpg', '/img/bodys/body-07.jpg', '/img/bodys/body-10.jpg');
+UPDATE PRODUCTO SET etiqueta = 'TEMPORADA'
+WHERE id_producto > 0 AND ruta_imagen LIKE '/img/camisas/%';
+
 SELECT id_usuario, nombre, correo, rol, estado FROM USUARIO;
+DESCRIBE USUARIO;

@@ -34,6 +34,9 @@ public class Pedido implements Serializable {
     @Column(name = "fecha_pedido")
     private LocalDateTime fechaPedido;
 
+    @Column(name = "metodo_pago", nullable = false, length = 20)
+    private String metodoPago = "EFECTIVO";
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal = BigDecimal.ZERO;
 

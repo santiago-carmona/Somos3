@@ -186,11 +186,9 @@ body{
     .contacto-beneficios > div { font-size:.62rem; }
 }
 
-/* Catálogo con imágenes, categorías, paginación */ 
+/* Catálogo con imágenes, categorías, paginación */
 .espacio-imagen { position: relative; overflow: hidden; }
-.espacio-imagen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.espacio-imagen:has(> img) { background-color: transparent; }
-.espacio-imagen:has(> img) > i { display: none; }
+.espacio-imagen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
 
 .btn-volver {
     color: var(--somos-boton);
@@ -233,7 +231,7 @@ body{
 .paginacion-somos .btn-pagina:hover { background: var(--somos-franja); }
 .paginacion-somos .btn-pagina.activa { background: var(--somos-boton); color: #fff; }
 
-/* ===== Pantalla de producto y carrito ===== */
+/* Pantalla de producto y carrito */
 .detalle-imagen { aspect-ratio: 4 / 5; max-width: 420px; }
 .cantidad-input { width: 90px; }
 
@@ -254,3 +252,30 @@ body{
 .confirmacion-icono { font-size: 5rem; }
 .confirmacion-corazon { font-size: 3rem; }
 .confirmacion-caja { max-width: 340px; padding: 1rem 1.5rem; background: var(--somos-franja); }
+
+/* Pantalla principal, banner compacto, anuncio, ofertas e insignias */
+.banner-somos { aspect-ratio: auto; height: clamp(240px, 26vw, 440px); min-height: 0; background-position: center 12%; }
+.banner-contenido { top: 50%; bottom: auto; transform: translateY(-50%); left: 6%; width: 34%; min-width: 230px; }
+
+@media (max-width: 576px) {
+    .banner-contenido { left: 5%; width: 90%; padding: .75rem 1rem; background: rgba(250, 246, 242, .85); }
+}
+
+.franja-anuncio { background-color: var(--somos-boton); color: #fff; letter-spacing: .02em; }
+
+.enlace-ver-todo { color: var(--somos-boton); text-decoration: none; }
+.enlace-ver-todo:hover { text-decoration: underline; }
+
+.tarjeta-categoria-inicio .espacio-imagen { aspect-ratio: 1 / 1; }
+
+.precio-oferta { color: #b3383f; font-weight: 600; }
+.precio-anterior { color: #8a7f78; font-size: .85em; margin-left: .35rem; }
+
+.insignias { position: absolute; top: .4rem; left: .4rem; z-index: 2; display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; }
+.insignia { font-size: .7rem; font-weight: 600; padding: .15rem .45rem; color: #fff; text-transform: uppercase; letter-spacing: .03em; }
+.insignia-oferta { background: #b3383f; }
+.insignia-nuevo { background: #59443b; }
+.insignia-temporada { background: var(--somos-boton); }
+
+.metodo-pago { padding: .5rem .5rem .5rem 2rem; border: 1px solid var(--somos-franja); }
+.metodo-pago:has(input:checked) { border-color: var(--somos-boton); background: var(--somos-franja); }

@@ -17,6 +17,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <span th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}"></span></div>
                 <div class="col-md-4"><strong>[[#{pedido.estado}]]:</strong>
                     <span th:text="#{${'pedido.estado.' + pedido.estado}}"></span></div>
+                <div class="col-md-4"><strong>[[#{pago.metodo}]]:</strong>
+                    <span th:text="#{${'pago.' + pedido.metodoPago}}"></span></div>
                 <div class="col-md-4" sec:authorize="hasRole('ADMIN')"><strong>[[#{pedido.cliente}]]:</strong>
                     <span th:text="${pedido.usuario.nombre + ' (' + pedido.usuario.correo + ')'}"></span></div>
             </div>

@@ -5,6 +5,7 @@
 package com.somos3.controller;
 
 import com.somos3.domain.Producto;
+import com.somos3.exception.NegocioException;
 import com.somos3.service.CategoriaService;
 import com.somos3.service.ProductoService;
 import jakarta.validation.Valid;
@@ -58,7 +59,13 @@ public class ProductoController {
                           @RequestParam(name = "tallaNombre", required = false) List<String> tallaNombre,
                           @RequestParam(name = "tallaExistencias", required = false) List<Integer> tallaExistencias,
                           RedirectAttributes redirectAttributes) {
-        productoService.save(producto, imagenFile, tallaNombre, tallaExistencias);
+        try {
+            productoService.save(producto, imagenFile, tallaNombre, tallaExistencias);
+        } catch (NegocioException e) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage(e.getClave(), e.getArgs(), LocaleContextHolder.getLocale()));
+            return "redirect:/producto/listado";
+        }
         redirectAttributes.addFlashAttribute("todoOk",
                 messageSource.getMessage("mensaje.actualizado", null, LocaleContextHolder.getLocale()));
         return "redirect:/producto/listado";

@@ -1,26 +1,48 @@
+<div th:fragment="anuncio" class="franja-anuncio text-center small py-2">[[#{index.anuncio}]]</div>
+
 <section th:fragment="banner" class="banner-somos">
     <div class="banner-contenido">
         <h2 class="banner-titulo">[[#{index.banner.titulo1}]]<br/>[[#{index.banner.titulo2}]]</h2>
-        <p class="mb-4">[[#{index.banner.descripcion}]]</p>
+        <p class="mb-3 d-none d-md-block">[[#{index.banner.descripcion}]]</p>
         <a th:href="@{/catalogo/listado}" class="btn btn-somos px-4">[[#{index.banner.boton}]]</a>
     </div>
 </section>
 
-<section th:fragment="destacados" class="container py-5">
-    <h2 class="h5 fw-normal mb-4">[[#{index.destacados}]]</h2>
+<section th:fragment="categorias(lista)" class="container pt-4" th:if="${!#lists.isEmpty(lista)}">
+    <div class="row g-3 justify-content-center">
+        <div class="col-6 col-md-3" th:each="c : ${lista}">
+            <a class="tarjeta-categoria tarjeta-categoria-inicio" th:href="@{/catalogo/categoria/{id}(id=${c.idCategoria})}">
+                <div class="espacio-imagen">
+                    <i class="fa-solid fa-shirt fa-2x"></i>
+                    <img th:if="${c.rutaImagen != null}" th:src="@{${c.rutaImagen}}"
+                         th:alt="${c.nombre}" onerror="this.remove()"/>
+                </div>
+                <div class="nombre-categoria" th:text="${c.nombre}">Categoría</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="seccionProductos(claveTitulo, lista, enlace)" class="container py-4"
+         th:if="${!#lists.isEmpty(lista)}">
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 class="h5 fw-normal mb-0" th:text="#{${claveTitulo}}">Sección</h2>
+        <a th:href="@{${enlace}}" class="enlace-ver-todo small">[[#{index.verTodo}]] &rarr;</a>
+    </div>
     <div class="row g-4">
-        <div class="col-6 col-md-3" th:each="p, estado : ${productos}" th:if="${estado.index < 4}">
+        <div class="col-6 col-md-3" th:each="p : ${lista}">
             <div class="card tarjeta-producto mx-auto p-2">
                 <div class="espacio-imagen espacio-producto mb-2">
                     <i class="fa-regular fa-image"></i>
                     <img th:if="${p.rutaImagen != null}" th:src="@{${p.rutaImagen}}"
                          th:alt="${p.nombre}" onerror="this.remove()"/>
+                    <div th:replace="~{catalogo/fragmentos :: insignias(${p})}"></div>
                 </div>
                 <p class="mb-1 small" th:text="${p.nombre}">Producto</p>
-                <p class="mb-2 small"
-                   th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}">₡0</p>
-                <a th:href="@{/catalogo/producto/{id}(id=${p.idProducto})}"
-                   class="btn btn-somos btn-sm align-self-center px-3">[[#{index.producto.ver}]]</a>
+                <div class="small">
+                    <p th:replace="~{catalogo/fragmentos :: precio(${p})}"></p>
+                </div>
+                <a th:href="@{/catalogo/producto/{id}(id=${p.idProducto})}" class="btn btn-somos btn-sm align-self-center px-3">[[#{index.producto.ver}]]</a>
             </div>
         </div>
     </div>

@@ -39,6 +39,19 @@
                             <label>[[#{producto.precio}]]</label>
                             <input type="number" class="form-control" name="precio" min="0" step="0.01" required/>
                         </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.precioOferta}]]</label>
+                            <input type="number" class="form-control" name="precioOferta" min="0" step="0.01"/>
+                            <small class="text-muted">[[#{producto.precioOferta.ayuda}]]</small>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.etiqueta}]]</label>
+                            <select name="etiqueta" class="form-select">
+                                <option value="">[[#{producto.etiqueta.ninguna}]]</option>
+                                <option value="NUEVO">[[#{etiqueta.NUEVO}]]</option>
+                                <option value="TEMPORADA">[[#{etiqueta.TEMPORADA}]]</option>
+                            </select>
+                        </div>
                         <div class="mb-3" th:replace="~{producto/fragmentos :: editorTallas(null)}"></div>
                         <div class="mb-3">
                             <label>[[#{producto.estado}]]</label>
@@ -120,7 +133,13 @@
                                     </td>
                                     <td>[[${p.nombre}]]</td>
                                     <td>[[${p.categoria.nombre}]]</td>
-                                    <td class="text-end" th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></td>
+                                    <td class="text-end">
+                                        <th:block th:if="${p.enOferta}">
+                                            <del class="text-muted small" th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></del><br/>
+                                            <strong th:text="${'₡' + #numbers.formatDecimal(p.precioActual, 1, 'POINT', 0, 'COMMA')}"></strong>
+                                        </th:block>
+                                        <span th:unless="${p.enOferta}" th:text="${'₡' + #numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></span>
+                                    </td>
                                     <td th:text="${p.tallasTexto}"></td>
                                     <td class="text-end" th:text="${p.existenciasTotal}"></td>
                                     <td>
@@ -229,6 +248,19 @@
                         <div class="mb-3">
                             <label>[[#{producto.precio}]]</label>
                             <input type="number" class="form-control" th:field="*{precio}" min="0" step="0.01" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.precioOferta}]]</label>
+                            <input type="number" class="form-control" th:field="*{precioOferta}" min="0" step="0.01"/>
+                            <small class="text-muted">[[#{producto.precioOferta.ayuda}]]</small>
+                        </div>
+                        <div class="mb-3">
+                            <label>[[#{producto.etiqueta}]]</label>
+                            <select th:field="*{etiqueta}" class="form-select">
+                                <option value="">[[#{producto.etiqueta.ninguna}]]</option>
+                                <option value="NUEVO">[[#{etiqueta.NUEVO}]]</option>
+                                <option value="TEMPORADA">[[#{etiqueta.TEMPORADA}]]</option>
+                            </select>
                         </div>
                         <div class="mb-3" th:replace="~{producto/fragmentos :: editorTallas(${producto.tallas})}"></div>
                         <div class="mb-3">

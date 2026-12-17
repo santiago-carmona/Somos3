@@ -1,42 +1,45 @@
 package com.somos3.controller;
 
+import com.somos3.domain.Producto;
+import com.somos3.service.CategoriaService;
 import com.somos3.service.ProductoService;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+
 @Controller
 public class IndexController {
 
-    private static final List<String> DESTACADOS = List.of(
-            "/img/camisas/camisa-02.jpg",
-            "/img/tops/top-01.jpg",
-            "/img/bodys/body-03.jpg",
-            "/img/jeans/jean-04.jpg");
+    private static final int POR_SECCION = 4;
 
     private final ProductoService productoService;
+    private final CategoriaService categoriaService;
 
-    public IndexController(ProductoService productoService) {
+    public IndexController(ProductoService productoService, CategoriaService categoriaService) {
         this.productoService = productoService;
+        this.categoriaService = categoriaService;
     }
 
     @GetMapping("/")
     public String cargarPaginaInicio(Model model) {
-        var activos = productoService.getProductos(true).stream()
+        List<Producto> activos = productoService.getProductos(true).stream()
                 .filter(p -> p.getCategoria().isEstado())
-                .filter(p -> p.getExistenciasTotal() > 0)
                 .toList();
 
-        var destacados = DESTACADOS.stream()
-                .map(ruta -> activos.stream()
-                        .filter(p -> ruta.equals(p.getRutaImagen()))
-                        .findFirst())
-                .flatMap(Optional::stream)
-                .toList();
-
-        model.addAttribute("productos", destacados);
+        model.addAttribute("categorias", categoriaService.getCategorias(true));
+        model.addAttribute("ofertas", activos.stream().filter(Producto::isEnOferta).limit(POR_SECCION).toList());
+        model.addAttribute("nuevos", conEtiqueta(activos, Producto.ETIQUETA_NUEVO));
+        model.addAttribute("temporada", conEtiqueta(activos, Producto.ETIQUETA_TEMPORADA));
+        model.addAttribute("productos", activos.stream().limit(POR_SECCION).toList());
         return "index";
+    }
+
+    private List<Producto> conEtiqueta(List<Producto> productos, String etiqueta) {
+        return productos.stream()
+                .filter(p -> etiqueta.equals(p.getEtiqueta()))
+                .limit(POR_SECCION)
+                .toList();
     }
 }

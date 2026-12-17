@@ -65,9 +65,10 @@ public class CarritoService {
 
         if (linea == null) {
             lineas.add(new LineaCarrito(producto.getIdProducto(), pt.getTalla(), producto.getNombre(),
-                    producto.getPrecio(), producto.getRutaImagen(), cantidad));
+                    producto.getPrecioActual(), producto.getRutaImagen(), cantidad));
         } else {
             linea.setCantidad(cantidadNueva);
+            linea.setPrecioUnitario(producto.getPrecioActual()); // por si el precio u oferta cambió
         }
         sesion.setAttribute(ATRIBUTO_SESION, lineas);
     }
@@ -85,6 +86,7 @@ public class CarritoService {
         Producto producto = buscarDisponible(idProducto);
         validarExistencias(producto, buscarTalla(idProducto, linea.getTalla()), cantidad);
         linea.setCantidad(cantidad);
+        linea.setPrecioUnitario(producto.getPrecioActual());
         sesion.setAttribute(ATRIBUTO_SESION, lineas);
     }
 

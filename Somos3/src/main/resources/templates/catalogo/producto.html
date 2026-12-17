@@ -17,13 +17,15 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <i class="fa-regular fa-image fa-3x"></i>
                         <img th:if="${producto.rutaImagen != null}" th:src="@{${producto.rutaImagen}}"
                              th:alt="${producto.nombre}" onerror="this.remove()"/>
+                        <div th:replace="~{catalogo/fragmentos :: insignias(${producto})}"></div>
                     </div>
                 </div>
                 <div class="col-md-7">
                     <p class="texto-etiqueta text-uppercase mb-1" th:text="${producto.categoria.nombre}">Categoría</p>
                     <h1 class="h3 titulo-editorial mb-3" th:text="${producto.nombre}">Producto</h1>
-                    <p class="fs-4 precio-producto mb-3"
-                       th:text="${'₡' + #numbers.formatDecimal(producto.precio, 1, 'POINT', 0, 'COMMA')}">₡0</p>
+                    <div class="fs-4 mb-2">
+                        <p th:replace="~{catalogo/fragmentos :: precio(${producto})}"></p>
+                    </div>
                     <p th:if="${producto.descripcion != null and !producto.descripcion.isBlank()}"
                        th:text="${producto.descripcion}">Descripción</p>
 
@@ -36,7 +38,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         </span>
                     </p>
 
-                    <!-- Comprar: talla + cantidad. Solo se puede con sesión iniciada -->
+                     <!-- Comprar: talla + cantidad. Solo se puede con sesión iniciada -->
                     <form th:if="${producto.existenciasTotal > 0}" sec:authorize="isAuthenticated()"
                           th:action="@{/carrito/agregar}" method="post" class="mb-3">
                         <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
